@@ -3,16 +3,19 @@ import { Swords, Zap, Shield, Trophy, ChevronRight, ArrowRight } from 'lucide-re
 import { motion } from 'framer-motion';
 
 const Home = ({ onEnterArena, onNavigate }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <div className="bg-white font-body text-on-surface selection:bg-orange-500 selection:text-white overflow-x-hidden min-h-screen">
       {/* Navigation */}
-      <nav className="bg-white/95 backdrop-blur-sm flex justify-between items-center w-full px-6 py-4 fixed top-0 z-50 border-b-2 border-slate-900 shadow-[4px_4px_0px_0px_#1E293B]">
+      <nav className="bg-white/95 backdrop-blur-sm flex justify-between items-center w-full px-4 sm:px-6 py-3 sm:py-4 fixed top-0 z-50 border-b-2 border-slate-900 shadow-[4px_4px_0px_0px_#1E293B]">
         <div className="text-sm sm:text-xl md:text-2xl font-black text-slate-900 italic font-['Space_Grotesk'] uppercase tracking-tighter flex items-center gap-1.5">
           <Swords size={20} className="text-orange-600 sm:w-6 sm:h-6 md:w-7 md:h-7" />
           <span className="hidden sm:inline">TIC-TAC-TOE AI ARENA</span>
           <span className="sm:hidden">TTT ARENA</span>
         </div>
         
+        {/* Desktop nav links */}
         <div className="hidden md:flex gap-8 items-center h-full">
           <button 
             className="font-headline uppercase tracking-tighter transition-colors duration-75 text-orange-600 border-b-2 border-orange-600 py-1 font-bold"
@@ -32,14 +35,52 @@ const Home = ({ onEnterArena, onNavigate }) => {
             ABOUT
           </button>
         </div>
-        
-        <button 
-          onClick={onEnterArena}
-          className="bg-[#EA580C] text-white border-2 border-slate-900 font-['Space_Grotesk'] font-bold px-6 py-2 shadow-[4px_4px_0px_0px_#1E293B] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-75"
-        >
-          START NOW
-        </button>
+
+        <div className="flex items-center gap-2">
+          {/* Mobile hamburger button */}
+          <button 
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 border-2 border-slate-900 bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            <span className={`block w-4 h-0.5 bg-slate-900 transition-all duration-200 ${mobileMenuOpen ? 'rotate-45 translate-y-1' : ''}`}></span>
+            <span className={`block w-4 h-0.5 bg-slate-900 transition-all duration-200 ${mobileMenuOpen ? 'opacity-0' : ''}`}></span>
+            <span className={`block w-4 h-0.5 bg-slate-900 transition-all duration-200 ${mobileMenuOpen ? '-rotate-45 -translate-y-1' : ''}`}></span>
+          </button>
+
+          <button 
+            onClick={onEnterArena}
+            className="bg-[#EA580C] text-white border-2 border-slate-900 font-['Space_Grotesk'] font-bold text-xs sm:text-sm px-4 sm:px-6 py-1.5 sm:py-2 shadow-[2px_2px_0px_0px_#1E293B] sm:shadow-[4px_4px_0px_0px_#1E293B] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all duration-75"
+          >
+            START NOW
+          </button>
+        </div>
       </nav>
+
+      {/* Mobile dropdown menu */}
+      {mobileMenuOpen && (
+        <div className="fixed top-[54px] sm:top-[62px] left-0 right-0 z-40 md:hidden bg-white border-b-2 border-slate-900 shadow-[0_4px_0px_0px_#1E293B] px-4 py-3">
+          <div className="flex flex-col gap-1">
+            <button 
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-left px-3 py-2 font-headline uppercase tracking-tighter text-orange-600 font-bold text-sm bg-orange-50 border-l-4 border-orange-600"
+            >
+              HOME
+            </button>
+            <button 
+              onClick={() => { onEnterArena(); setMobileMenuOpen(false); }}
+              className="text-left px-3 py-2 font-headline uppercase tracking-tighter text-slate-900 hover:text-orange-600 hover:bg-orange-50 font-bold text-sm border-l-4 border-transparent hover:border-orange-600 transition-all"
+            >
+              PLAY
+            </button>
+            <button 
+              onClick={() => { onNavigate('about'); setMobileMenuOpen(false); }}
+              className="text-left px-3 py-2 font-headline uppercase tracking-tighter text-slate-900 hover:text-orange-600 hover:bg-orange-50 font-bold text-sm border-l-4 border-transparent hover:border-orange-600 transition-all"
+            >
+              ABOUT
+            </button>
+          </div>
+        </div>
+      )}
 
       <main className="mt-[74px]">
         {/* Hero Section */}

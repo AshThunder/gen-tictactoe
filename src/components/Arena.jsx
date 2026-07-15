@@ -36,6 +36,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
   const { address, isConnected, connector, chainId } = useAccount();
   const [isSnapConnecting, setIsSnapConnecting] = useState(false);
   const [snapStatus, setSnapStatus] = useState('NOT_CONNECTED'); // 'NOT_CONNECTED', 'CONNECTING', 'CONNECTED', 'ERROR'
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isMetaMaskWallet = isConnected && (connector?.id === 'metaMask' || connector?.name?.toLowerCase().includes('metamask'));
 
   const publicClient = usePublicClient();
@@ -317,7 +318,6 @@ const Arena = ({ onBackToHome, onNavigate }) => {
       const client = getGenClient(chainId, address);
       await client.connect(netName);
       setSnapStatus('CONNECTED');
-      addToast("GenLayer Snap connected successfully!", "success");
     } catch (e) {
       console.error("Snap connection failed:", e);
       setSnapStatus('ERROR');
@@ -748,13 +748,14 @@ const Arena = ({ onBackToHome, onNavigate }) => {
 
   return (
     <div className="bg-white min-h-screen text-slate-900 font-['Inter'] pb-20">
-      <nav className="bg-white flex justify-between items-center w-full px-6 py-4 fixed top-0 z-50 border-b-2 border-slate-900 shadow-[4px_4px_0px_0px_#1E293B]">
+      <nav className="bg-white flex justify-between items-center w-full px-3 sm:px-6 py-3 sm:py-4 fixed top-0 z-50 border-b-2 border-slate-900 shadow-[4px_4px_0px_0px_#1E293B]">
         <div className="text-sm sm:text-xl md:text-2xl font-black text-slate-900 italic font-['Space_Grotesk'] uppercase tracking-tighter cursor-pointer flex items-center gap-1.5" onClick={onBackToHome}>
           <Swords size={20} className="text-orange-600 sm:w-6 sm:h-6 md:w-7 md:h-7" />
-          <span className="hidden sm:inline">TIC-TAC-TOE AI ARENA</span>
-          <span className="sm:hidden">TTT ARENA</span>
+          <span className="hidden lg:inline">TIC-TAC-TOE AI ARENA</span>
+          <span className="lg:hidden">TTT ARENA</span>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
+          {/* Desktop nav links */}
           <div className="hidden md:flex gap-8 items-center mr-8">
             <button onClick={() => onNavigate('home')} className="font-headline uppercase tracking-tighter text-slate-900 hover:text-orange-600 font-bold">HOME</button>
             <button className="font-headline uppercase tracking-tighter text-orange-600 border-b-2 border-orange-600 font-bold">PLAY</button>
@@ -762,7 +763,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
           </div>
           {isConnected && address && (
             <div
-              className="flex items-center bg-[#1a1a1a] text-white px-2 py-1 md:px-4 md:py-2 rounded-full text-[10px] sm:text-xs font-bold border-2 border-transparent hover:border-[#ffd60a] transition-all"
+              className="hidden sm:flex items-center bg-[#1a1a1a] text-white px-2 py-1 md:px-4 md:py-2 rounded-full text-[10px] sm:text-xs font-bold border-2 border-transparent hover:border-[#ffd60a] transition-all"
               title="Escrowed winnings balance"
             >
               <span className="text-[#ffd60a] mr-1 sm:mr-2">VIRTUAL:</span>
@@ -771,29 +772,52 @@ const Arena = ({ onBackToHome, onNavigate }) => {
               </span>
             </div>
           )}
-          {isConnected && isMetaMaskWallet && (
-            <button
-              onClick={handleConnectSnap}
-              disabled={isSnapConnecting || snapStatus === 'CONNECTED'}
-              className={`px-2 py-1 md:px-4 md:py-2 rounded-full text-[10px] sm:text-xs font-bold border-2 border-slate-900 transition-all duration-75 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none
-                ${snapStatus === 'CONNECTED' 
-                  ? 'bg-green-100 text-green-800 border-green-800 shadow-none' 
-                  : snapStatus === 'CONNECTING'
-                    ? 'bg-blue-100 text-blue-800 border-blue-800'
-                    : 'bg-orange-500 text-white hover:bg-orange-600'}`}
-            >
-              {snapStatus === 'CONNECTED' 
-                ? <span className="flex items-center gap-1">🟢 <span className="hidden sm:inline">SNAP ACTIVE</span><span className="sm:hidden">SNAP</span></span>
-                : isSnapConnecting 
-                  ? <span className="flex items-center gap-1">🔄 <span className="hidden sm:inline">CONNECTING...</span><span className="sm:hidden">...</span></span>
-                  : <span className="flex items-center gap-1">🔌 <span className="hidden sm:inline">CONNECT SNAP</span><span className="sm:hidden">SNAP</span></span>}
-            </button>
-          )}
+          {/* Mobile hamburger button */}
+          <button 
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 border-2 border-slate-900 bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          >
+            <span className={`block w-4 h-0.5 bg-slate-900 transition-all duration-200 ${mobileMenuOpen ? 'rotate-45 translate-y-1' : ''}`}></span>
+            <span className={`block w-4 h-0.5 bg-slate-900 transition-all duration-200 ${mobileMenuOpen ? 'opacity-0' : ''}`}></span>
+            <span className={`block w-4 h-0.5 bg-slate-900 transition-all duration-200 ${mobileMenuOpen ? '-rotate-45 -translate-y-1' : ''}`}></span>
+          </button>
           <ConnectButton showBalance={false} chainStatus="none" accountStatus="avatar" />
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-6 pt-28">
+      {/* Mobile dropdown menu */}
+      {mobileMenuOpen && (
+        <div className="fixed top-[54px] sm:top-[62px] left-0 right-0 z-40 md:hidden bg-white border-b-2 border-slate-900 shadow-[0_4px_0px_0px_#1E293B] px-4 py-3">
+          <div className="flex flex-col gap-1">
+            <button 
+              onClick={() => { onNavigate('home'); setMobileMenuOpen(false); }}
+              className="text-left px-3 py-2 font-headline uppercase tracking-tighter text-slate-900 hover:text-orange-600 hover:bg-orange-50 font-bold text-sm border-l-4 border-transparent hover:border-orange-600 transition-all"
+            >
+              HOME
+            </button>
+            <button 
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-left px-3 py-2 font-headline uppercase tracking-tighter text-orange-600 font-bold text-sm bg-orange-50 border-l-4 border-orange-600"
+            >
+              PLAY
+            </button>
+            <button 
+              onClick={() => { onNavigate('about'); setMobileMenuOpen(false); }}
+              className="text-left px-3 py-2 font-headline uppercase tracking-tighter text-slate-900 hover:text-orange-600 hover:bg-orange-50 font-bold text-sm border-l-4 border-transparent hover:border-orange-600 transition-all"
+            >
+              ABOUT
+            </button>
+            {isConnected && address && (
+              <div className="mt-2 pt-2 border-t border-slate-200 px-3 py-1 flex items-center gap-2">
+                <span className="text-[10px] font-black text-[#ffd60a] bg-[#1a1a1a] px-2 py-0.5 rounded-full">VIRTUAL:</span>
+                <span className="font-mono text-xs font-bold text-slate-700">{formatEther(BigInt(virtualBalance))} GEN</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-24 sm:pt-28">
         {isConnected && !isMetaMaskWallet && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
@@ -914,23 +938,23 @@ const Arena = ({ onBackToHome, onNavigate }) => {
                   layout
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="border-4 border-slate-900 bg-white shadow-[6px_6px_0px_0px_#1E293B] hover:shadow-[8px_8px_0px_0px_#EA580C] transition-all flex flex-col justify-between overflow-hidden relative"
+                  className="border-2 sm:border-4 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#1E293B] hover:shadow-[6px_6px_0px_0px_#EA580C] transition-all flex flex-col justify-between overflow-hidden relative"
                 >
                   {/* status tag */}
-                  <div className="bg-slate-900 text-white px-4 py-2 flex justify-between items-center">
-                    <span className="font-mono text-sm font-black uppercase text-orange-500">
+                  <div className="bg-slate-900 text-white px-3 py-1.5 sm:px-4 sm:py-2 flex justify-between items-center">
+                    <span className="font-mono text-xs sm:text-sm font-black uppercase text-orange-500">
                       BATTLE #{game.id}
                     </span>
-                    <span className={`text-[11px] font-black text-white px-2 py-0.5 ${statusConfig.color} border border-slate-900`}>
+                    <span className={`text-[10px] sm:text-[11px] font-black text-white px-1.5 py-0.5 ${statusConfig.color} border border-slate-900`}>
                       {statusConfig.label}
                     </span>
                   </div>
 
-                  <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                     <div>
                       {/* stakes banner */}
-                      <div className="flex justify-between items-center mb-4">
-                        <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 px-3 py-1 font-mono text-sm font-bold text-slate-700">
+                      <div className="flex justify-between items-center mb-3 sm:mb-4">
+                        <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 px-2 py-0.5 sm:px-3 sm:py-1 font-mono text-xs sm:text-sm font-bold text-slate-700">
                           💰 Stake: {formatEther(BigInt(game.stake || 0))} GEN
                         </div>
                         {game.status === 'OPEN' && game.deadline > 0n && (
@@ -939,46 +963,46 @@ const Arena = ({ onBackToHome, onNavigate }) => {
                       </div>
 
                       {/* players */}
-                      <div className="space-y-3 mb-6">
-                        <div className="flex items-center justify-between border border-slate-100 p-2 bg-slate-50/50">
+                      <div className="space-y-1.5 sm:space-y-3 mb-4 sm:mb-6">
+                        <div className="flex items-center justify-between border border-slate-100 p-1.5 sm:p-2 bg-slate-50/50">
                           <div className="flex items-center gap-2">
-                            <Avatar address={game.challenger} size="w-6 h-6" />
-                            <span className="text-sm font-bold text-slate-800 font-mono">
+                            <Avatar address={game.challenger} size="w-5 h-5 sm:w-6 sm:h-6" />
+                            <span className="text-xs sm:text-sm font-bold text-slate-800 font-mono">
                               {game.challenger.slice(0, 6)}...{game.challenger.slice(-4)}
                             </span>
                           </div>
-                          <span className="text-xs font-black bg-slate-900 text-white px-2 py-0.5 font-mono">X</span>
+                          <span className="text-[10px] sm:text-xs font-black bg-slate-900 text-white px-1.5 py-0.5 font-mono">X</span>
                         </div>
 
                         {opponent !== '0x0000000000000000000000000000000000000000' ? (
-                          <div className="flex items-center justify-between border border-slate-100 p-2 bg-slate-50/50">
+                          <div className="flex items-center justify-between border border-slate-100 p-1.5 sm:p-2 bg-slate-50/50">
                             <div className="flex items-center gap-2">
-                              <Avatar address={opponent} size="w-6 h-6" />
-                              <span className="text-sm font-bold text-slate-800 font-mono">
+                              <Avatar address={opponent} size="w-5 h-5 sm:w-6 sm:h-6" />
+                              <span className="text-xs sm:text-sm font-bold text-slate-800 font-mono">
                                 {opponent.slice(0, 6)}...{opponent.slice(-4)}
                               </span>
                             </div>
-                            <span className="text-xs font-black bg-slate-900 text-white px-2 py-0.5 font-mono">O</span>
+                            <span className="text-[10px] sm:text-xs font-black bg-slate-900 text-white px-1.5 py-0.5 font-mono">O</span>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between border border-dashed border-slate-300 p-2 bg-slate-50/30 text-slate-400">
-                            <span className="text-sm font-semibold italic">Waiting for opponent...</span>
-                            <span className="text-xs font-black px-2 py-0.5 font-mono">O</span>
+                          <div className="flex items-center justify-between border border-dashed border-slate-300 p-1.5 sm:p-2 bg-slate-50/30 text-slate-400">
+                            <span className="text-xs sm:text-sm font-semibold italic">Waiting for opponent...</span>
+                            <span className="text-[10px] sm:text-xs font-black px-1.5 py-0.5 font-mono">O</span>
                           </div>
                         )}
                       </div>
 
                       {/* strategies preview */}
-                      <div className="space-y-2 mb-6">
-                        <div className="text-xs font-black uppercase text-slate-400">Challenger Strategy</div>
-                        <div className="text-sm text-slate-700 bg-slate-50 p-3 border border-slate-200 line-clamp-3 italic">
+                      <div className="space-y-1 sm:space-y-2 mb-4 sm:mb-6">
+                        <div className="text-[10px] sm:text-xs font-black uppercase text-slate-400">Challenger Strategy</div>
+                        <div className="text-xs sm:text-sm text-slate-700 bg-slate-50 p-2 sm:p-3 border border-slate-200 line-clamp-3 italic">
                           "{game.strategy_x}"
                         </div>
                       </div>
                     </div>
 
                     {/* actions section */}
-                    <div className="pt-4 border-t-2 border-slate-100 flex flex-col gap-2">
+                    <div className="pt-3 sm:pt-4 border-t-2 border-slate-100 flex flex-col gap-2">
                       {game.status === 'OPEN' && (
                         <>
                           {isChallenger ? (
@@ -1133,7 +1157,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto"
           >
             <motion.div 
               initial={{ scale: 0.95 }}
@@ -1207,7 +1231,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto"
           >
             <motion.div 
               initial={{ scale: 0.95 }}
@@ -1264,7 +1288,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto"
           >
             <motion.div 
               initial={{ scale: 0.95 }}
