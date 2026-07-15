@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --primary: #EA580C;
+  --primary-hover: #C2410C;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --border: #1E293B;
+  --shadow-offset: 4px;
+}
+
+/* ── Utility Classes ── */
+.brutal-shadow { box-shadow: 4px 4px 0px 0px #1E293B; }
+.active-press:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px #1E293B; }
+
+.scanline {
+  background: linear-gradient(to bottom, rgba(30, 41, 59, 0.03) 50%, rgba(255, 255, 255, 0) 50%);
+  background-size: 100% 4px;
+}
+
+.grid-pattern {
+  background-image: radial-gradient(#1E293B 0.5px, transparent 0.5px);
+  background-size: 20px 20px;
+  opacity: 0.05;
+}
+
+/* ── Global Resets ── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-mono {
+  font-family: 'Space Grotesk', sans-serif;
+  text-transform: uppercase;
+}
+
+/* ── Marquee Animation ── */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ── Scrollbar Styling ── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border: 2px solid #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #EA580C;
+}
+
+/* ── Selection ── */
+::selection {
+  background: #EA580C;
+  color: white;
+}
+
+/* ── Component Classes ── */
+.cyber-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--border);
+  border-radius: 0;
+  padding: 1.5rem;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  border: 2px solid var(--border);
+  font-size: 1rem;
+  text-transform: uppercase;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 4px 4px 0px var(--border);
+  outline: none;
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px var(--border);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px var(--border);
+}
+
+/* ── Form Elements ── */
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}
+
+.cyber-input {
+  width: 100%;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  box-shadow: inset 2px 2px 0px rgba(0,0,0,0.05);
+  transition: border-color 0.15s ease;
+}
+
+.cyber-input:focus {
+  border-color: var(--primary);
+}

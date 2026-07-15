@@ -1,0 +1,6 @@
+export const CONTRACT_ADDRESSES = {
+  61999: '0x84c6647568a3D98A88F5d05C61937E871DB7852c', // StudioNet Deployed
+  4221: '0x84c6647568a3D98A88F5d05C61937E871DB7852c'  // Bradbury fallback (update if redeployed)
+};
+export const CONTRACT_ADDRESS = CONTRACT_ADDRESSES[61999];
+export const CONTRACT_SUPPORTS_BALANCE = true;
