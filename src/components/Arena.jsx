@@ -914,15 +914,22 @@ const Arena = ({ onBackToHome, onNavigate }) => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
             {filteredGames.length === 0 ? (
-              <div className="col-span-full border-2 border-dashed border-slate-300 p-16 text-center bg-slate-50">
-                <p className="font-headline font-bold uppercase text-slate-400 text-lg">No battles found in this tab.</p>
-                <button
-                  onClick={() => setIsCreating(true)}
-                  className="mt-4 text-xs font-black uppercase text-orange-600 hover:underline"
-                >
-                  Create one right now!
-                </button>
-              </div>
+              loading ? (
+                <div className="col-span-full border-2 border-dashed border-slate-300 p-16 flex flex-col items-center justify-center bg-slate-50">
+                  <Loader2 size={32} className="text-orange-600 animate-spin mb-4" />
+                  <p className="font-headline font-bold uppercase text-slate-400 text-lg tracking-wider">Syncing Arena Data...</p>
+                </div>
+              ) : (
+                <div className="col-span-full border-2 border-dashed border-slate-300 p-16 text-center bg-slate-50">
+                  <p className="font-headline font-bold uppercase text-slate-400 text-lg">No battles found in this tab.</p>
+                  <button
+                    onClick={() => setIsCreating(true)}
+                    className="mt-4 text-xs font-black uppercase text-orange-600 hover:underline"
+                  >
+                    Create one right now!
+                  </button>
+                </div>
+              )
             ) : null}
 
             {filteredGames.map((game) => {
