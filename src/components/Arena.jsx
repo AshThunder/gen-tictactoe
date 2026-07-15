@@ -357,6 +357,9 @@ const Arena = ({ onBackToHome, onNavigate }) => {
       if (newDeadline === '5m') deadlineTs += 5 * 60;
       else if (newDeadline === '1h') deadlineTs += 60 * 60;
       else if (newDeadline === '1d') deadlineTs += 24 * 60 * 60;
+      else if (newDeadline === '1w') deadlineTs += 7 * 24 * 60 * 60;
+      else if (newDeadline === '1mo') deadlineTs += 30 * 24 * 60 * 60;
+      else if (newDeadline === '2mo') deadlineTs += 60 * 24 * 60 * 60;
       else if (newDeadline === 'custom') {
         deadlineTs = Math.floor(new Date(newCustomDate).getTime() / 1000);
         if (isNaN(deadlineTs) || deadlineTs < now) deadlineTs = now;
@@ -1207,6 +1210,9 @@ const Arena = ({ onBackToHome, onNavigate }) => {
                       <option value="5m">5 Minutes</option>
                       <option value="1h">1 Hour</option>
                       <option value="1d">1 Day</option>
+                      <option value="1w">1 Week</option>
+                      <option value="1mo">1 Month</option>
+                      <option value="2mo">2 Months</option>
                     </select>
                   </div>
                 </div>
