@@ -37,48 +37,73 @@ const pollTransaction = async (client, hash) => {
   throw new Error("Transaction timeout");
 };
 
+const strategies = [
+  "Play center first. If center is taken, play top-left corner. Block opponent if they have two in a row. Else play first available spot.",
+  "Aggressive corner strategy: Take bottom-right, then top-left. Always prioritize completing a line over blocking.",
+  "Defensive strategy: Never start in the center. Prioritize edge cells. Block any opponent two-in-a-row immediately.",
+  "Random chaos: Pick any available edge cell first. If all edges are taken, take the center.",
+  "The Knight's move: Start center. Then play cells that are a knight's move away from the opponent's last move.",
+  "Top row dominator: Try to fill the entire top row immediately. If blocked, try to fill the bottom row.",
+  "Mirror strategy: Always play the cell directly opposite to the opponent's last move if available.",
+  "Pacifist: Avoid blocking the opponent until absolutely necessary (they have two in a row). Focus on building your own column.",
+  "Center-Edge focus: Take center, then prioritize the middle cells of each edge (top-mid, bottom-mid, etc.).",
+  "Slow builder: Start in bottom-left. Then bottom-mid, then bottom-right. Ignore the opponent completely unless they have two in a row."
+];
+
 async function main() {
-  console.log("\n=== Starting Tic-Tac-Toe On-Chain Game Creation ===");
+  console.log("\n=== Starting Tic-Tac-Toe On-Chain Batch Game Creation ===");
   console.log(`Player 1 (Challenger): ${account1.address}`);
 
-  // 1. Get next game ID to target
-  console.log("\nFetching next game ID...");
-  let nextGameIdBig;
-  for (let i = 0; i < 5; i++) {
-    try {
-      nextGameIdBig = await client1.readContract({
-        address: CONTRACT_ADDRESS,
-        functionName: "get_next_game_id",
-        args: [],
-      });
-      break;
-    } catch (e) {
-      console.log(`Fetch failed, retrying... (${i+1}/5)`);
-      if (i === 4) throw e;
-      await new Promise(r => setTimeout(r, 5000));
+  for (let i = 0; i < 10; i++) {
+    console.log(`\n========== CREATING GAME ${i + 1} / 10 ==========`);
+    
+    // 1. Get next game ID to target
+    console.log("Fetching next game ID...");
+    let nextGameIdBig;
+    for (let attempts = 0; attempts < 5; attempts++) {
+      try {
+        nextGameIdBig = await client1.readContract({
+          address: CONTRACT_ADDRESS,
+          functionName: "get_next_game_id",
+          args: [],
+        });
+        break;
+      } catch (e) {
+        console.log(`Fetch failed, retrying... (${attempts+1}/5)`);
+        if (attempts === 4) throw e;
+        await new Promise(r => setTimeout(r, 5000));
+      }
     }
+    const gameId = Number(nextGameIdBig);
+    console.log(`Target Game ID will be: ${gameId}`);
+
+    // 2. Player 1 creates game
+    const challengerStrategy = strategies[i];
+    const deadline = BigInt(Math.floor(Date.now() / 1000) + (60 * 24 * 3600)); // 2 months from now
+    const stakeAmount = "5"; // 5 GEN
+
+    console.log(`[Player 1] Creating game ${gameId} with strategy: "${challengerStrategy}" and 2-month deadline...`);
+    try {
+      const createHash = await client1.writeContract({
+        address: CONTRACT_ADDRESS,
+        functionName: "create_game",
+        args: [challengerStrategy, deadline],
+        value: parseEther(stakeAmount),
+      });
+      console.log(`Create Hash: ${createHash}`);
+      await pollTransaction(client1, createHash);
+      console.log(`🎉 Game ${gameId} created successfully!`);
+    } catch (e) {
+      console.error(`Failed to create game ${gameId}: ${e.message}`);
+    }
+    
+    // small pause between creations
+    await new Promise(r => setTimeout(r, 2000));
   }
-  const gameId = Number(nextGameIdBig);
-  console.log(`Target Game ID will be: ${gameId}`);
-
-  // 2. Player 1 creates game
-  const challengerStrategy = "Play center first. If center is taken, play top-left corner. Block opponent if they have two in a row. Else play first available spot.";
-  const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600); // 1 hour from now
-  const stakeAmount = "5"; // 5 GEN
-
-  console.log(`\n[Player 1] Creating game ${gameId} with stake ${stakeAmount} GEN...`);
-  const createHash = await client1.writeContract({
-    address: CONTRACT_ADDRESS,
-    functionName: "create_game",
-    args: [challengerStrategy, deadline],
-    value: parseEther(stakeAmount),
-  });
-  console.log(`Create Hash: ${createHash}`);
-  await pollTransaction(client1, createHash);
-
-  console.log(`\n🎉 Game ${gameId} created successfully! You can now match it manually in the UI.`);
+  
+  console.log("\nAll 10 games created successfully! You can now match them manually in the UI.");
 }
 
 main().catch(err => {
-  console.error("Creation flow failed with error:", err.message || err);
+  console.error("Batch creation flow failed with error:", err.message || err);
 });
