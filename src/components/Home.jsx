@@ -106,7 +106,7 @@ const Home = ({ onEnterArena, onNavigate }) => {
                 GENLAYER NETWORK: ONLINE
               </div>
               <h1 className="font-headline font-black text-6xl md:text-8xl leading-[0.9] tracking-tighter text-slate-900 mb-8 uppercase italic">
-                CODE.<br/>STRATEGIZE.<br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-red-500">PLAY.</span>
+                PROMPT.<br/>STRATEGIZE.<br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-red-500">PLAY.</span>
               </h1>
               <p className="text-xl md:text-2xl text-slate-600 font-medium mb-10 max-w-lg leading-tight border-l-4 border-orange-600 pl-6">
                 Submit your AI playstyle strategy, stake GEN tokens, and let the contract simulate the battle live!
