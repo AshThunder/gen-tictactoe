@@ -37,7 +37,6 @@ const Arena = ({ onBackToHome, onNavigate }) => {
   const [isSnapConnecting, setIsSnapConnecting] = useState(false);
   const [snapStatus, setSnapStatus] = useState('NOT_CONNECTED'); // 'NOT_CONNECTED', 'CONNECTING', 'CONNECTED', 'ERROR'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isMetaMaskWallet = isConnected && (connector?.id === 'metaMask' || connector?.name?.toLowerCase().includes('metamask'));
 
   const publicClient = usePublicClient();
   const { switchChain } = useSwitchChain();
@@ -319,9 +318,8 @@ const Arena = ({ onBackToHome, onNavigate }) => {
       await client.connect(netName);
       setSnapStatus('CONNECTED');
     } catch (e) {
-      console.error("Snap connection failed:", e);
-      setSnapStatus('ERROR');
-      addToast("Failed to connect GenLayer Snap. Make sure MetaMask is unlocked.", "error");
+      console.warn("Wallet connect initialization:", e);
+      setSnapStatus('NOT_CONNECTED');
     } finally {
       setIsSnapConnecting(false);
     }
@@ -334,12 +332,12 @@ const Arena = ({ onBackToHome, onNavigate }) => {
     }
   }, [isConnected, chainId, switchChain]);
 
-  // Auto-connect GenLayer Snap once MetaMask is connected to StudioNet
+  // Auto-connect wallet client once connected to StudioNet
   useEffect(() => {
-    if (isConnected && isMetaMaskWallet && snapStatus === 'NOT_CONNECTED' && !isSnapConnecting && address && chainId === 61999) {
+    if (isConnected && snapStatus === 'NOT_CONNECTED' && !isSnapConnecting && address && chainId === 61999) {
       handleConnectSnap();
     }
-  }, [isConnected, isMetaMaskWallet, snapStatus, isSnapConnecting, chainId, address]);
+  }, [isConnected, snapStatus, isSnapConnecting, chainId, address]);
 
   const handleCreateGame = async () => {
     const netName = ensureValidNetwork();
@@ -821,27 +819,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
       )}
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-24 sm:pt-28">
-        {isConnected && !isMetaMaskWallet && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8 border-4 border-slate-900 bg-red-50 p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-[4px_4px_0px_0px_#1E293B]"
-          >
-            <div className="flex items-center gap-4 text-left">
-              <div className="w-12 h-12 bg-red-200 border-2 border-slate-900 flex items-center justify-center font-black text-2xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                ⚠️
-              </div>
-              <div className="flex-1">
-                <h3 className="font-headline font-black text-lg uppercase tracking-tight text-red-700">METAMASK REQUIRED</h3>
-                <p className="text-sm text-slate-600">
-                  You are connected via <span className="font-black text-slate-900">{connector?.name || 'another wallet'}</span>. 
-                  GenLayer relies on custom **MetaMask Snaps** to build, verify, and commit intelligent transactions on-chain. Other wallets do not support these custom browser plugins. 
-                  Please disconnect and reconnect using **MetaMask** to enable full contract interaction.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        )}
+
         <ActivityFeed games={games} />
 
         {/* virtual ledger withdrawal panel */}
@@ -1114,7 +1092,7 @@ const Arena = ({ onBackToHome, onNavigate }) => {
                   </div>
                   <h3 className="font-headline font-black text-2xl uppercase mb-2">Transaction In Progress</h3>
                   <p className="text-slate-500 text-sm mb-6 uppercase font-bold tracking-wider">
-                    Please approve Snap triggers and await multi-node consensus resolution.
+                    Please approve wallet transaction and await multi-node consensus resolution.
                   </p>
                   <TransactionJourney journey={txJourney} hash={txHash} />
                 </>

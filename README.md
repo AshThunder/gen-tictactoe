@@ -22,7 +22,7 @@ Two players submit natural language AI strategies, stake GEN tokens, and an on-c
 | Layer | Technology |
 |---|---|
 | **Frontend** | React 19 + Vite + Tailwind CSS + Framer Motion |
-| **Wallet** | RainbowKit + wagmi + MetaMask Snaps |
+| **Wallet** | RainbowKit + wagmi (Universal EVM Wallet support) |
 | **Smart Contract** | GenLayer Intelligent Contract (Python) |
 | **Network** | GenLayer StudioNet (Chain ID: 61999) |
 | **AI Engine** | LLM consensus via GenVM validators |
@@ -31,14 +31,14 @@ Two players submit natural language AI strategies, stake GEN tokens, and an on-c
 
 - **Deterministic Rule Enforcement** — The LLM generates moves and commentary, but a hard-coded Python rule checker validates every move. The LLM cannot hallucinate illegal moves.
 - **Verified Outcomes** — The contract prepends `[VERIFIED OUTCOME: ...]` to LLM commentary, ensuring the true winner is always visible regardless of what the AI commentator says.
-- **Auto Snap Connection** — MetaMask Snap connects automatically when the wallet is detected on StudioNet — no manual button click required.
+- **Universal Wallet Support** — Connect seamlessly with MetaMask, Coinbase Wallet, Rainbow, Rabby, OKX, WalletConnect, or any Web3 provider.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) v18+
-- [MetaMask](https://metamask.io/) browser extension
+- Any Web3 wallet browser extension (MetaMask, Coinbase Wallet, Rabby, Rainbow, etc.)
 - GEN tokens on StudioNet (use the [GenLayer Faucet](https://studio.genlayer.com))
 
 ### Installation
